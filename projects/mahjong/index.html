@@ -2194,8 +2194,13 @@ function firstPreset()         {
 }
 
 function newGame(presetName        , diceCount = 3, configOverride          = null, variantId         )       {
-  // 自訂賠率（CUSTOM）不屬於任何一個現成玩法，要由呼叫方說明是哪一種麻雀
-  const v = (variantId ? VARIANTS.find((x) => x.id === variantId) : variantOfPreset(presetName)) ?? VARIANTS[0] ;
+  // 自訂賠率（CUSTOM）不屬於任何一個現成玩法，要由呼叫方說明是哪一種麻雀。
+  // 以前推不出來就默默當成第一個玩法（香港），結果台灣的 config 配上香港的結算——
+  // 0.3.1、0.3.2 兩次都是這樣出事，所以改為直接報錯。
+  const v = variantId ? VARIANTS.find((x) => x.id === variantId) : variantOfPreset(presetName);
+  if (!v) {
+    throw new RangeError(variantId ? `沒有這種玩法：${variantId}` : `「${presetName}」不是現成玩法，要說明是哪一種麻雀`);
+  }
   return {
     id: String(Date.now()),
     variantId: v.id,
@@ -3892,7 +3897,7 @@ function openRuleEditor() {
         if (problem) return;
         const keep = session.roster;
         const seats = session.seats;
-        session = newGame(presetName, session.diceCount, { ...draft });
+        session = newGame(presetName, session.diceCount, { ...draft }, variantId);
         session.presetName = presetName;
         session.roster = keep;
         session.seats = seats;
