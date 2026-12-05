@@ -2845,7 +2845,8 @@ function reportData() {
   let rank = 0;
   const rows = sorted.map((r, i) => {
     if (i === 0 || r.total !== sorted[i - 1].total) rank = i;
-    return { medal: medals[rank], name: nameOf(r.id), total: r.total, badge: badges.get(r.id) ?? '' };
+    // 換人之後名冊可以多過 4 個：第 5 名起顯示名次數字（之前會顯示 undefined）
+    return { medal: medals[rank] ?? String(rank + 1), name: nameOf(r.id), total: r.total, badge: badges.get(r.id) ?? '' };
   });
   const bits = [`流局 ${overall.draws}`, `自摸 ${overall.selfDraws}`, `最長連莊 ${overall.longestStreak}`];
   if (crowns.wins) bits.push(`食糊王 ${nameOf(crowns.wins)}`);
