@@ -127,6 +127,7 @@
       <p>Anchoring on the lactate threshold<i data-g="lt"></i> is the strongest of the three, for a reason that has nothing to do with precision and everything to do with what the number means.</p>
       <p><strong>HRmax barely changes with training. Threshold changes a great deal.</strong> A year of good work might move your HRmax by nothing at all, while moving your threshold up by 10 bpm or more. Anchoring on a fixed number to measure a moving one is backwards. Anchor on the thing that moves, and your zones move with your fitness instead of going stale.</p>
       <p>Friel publishes separate tables for running and cycling, because threshold HR genuinely differs between the two — cycling LTHR typically sits 5–10 bpm below running LTHR, largely a consequence of muscle mass recruited and body position. Test each sport separately; do not carry one number across.</p>
+      <p>The calculator holds a threshold per sport for that reason. Leave the cycling field blank and it will fall back to your running number, but it says so on the anchor bar rather than quietly pretending — those cycling zones will read 5–10 bpm high until you test on the bike.</p>
       <h3>Boundaries used</h3>
       <dl class="formulas">
         <dt>Run</dt><dd>Z1 under 85% · Z2 85–89% · Z3 90–94% · Z4 95–99% · Z5 100% and above<i data-g="z5abc"></i></dd>
@@ -137,6 +138,7 @@
       <p>以乳酸閾值<i data-g="lt"></i>做錨，是三者中最強的一個。理由與「準不準」無關，而是與這個數字代表什麼有關。</p>
       <p><strong>HRmax 幾乎不會因訓練而改變，但閾值會大幅改變。</strong>一年扎實訓練可能令你的 HRmax 完全不動，卻能把閾值推高 10 bpm 或更多。用一個不會動的數字，去量度一樣會動的東西，本身就是倒轉了。改用會動的那一個做錨，你的 zone 就會隨體能一起移動，而不是逐漸過時。</p>
       <p>Friel 為跑步和單車分別發表了不同的表，因為兩者的閾值心率確實有差異 — 單車的 LTHR 通常比跑步低 5–10 bpm，主要源於動用的肌肉量與身體姿勢不同。兩項運動必須分開測試，不可把一個數字直接搬過去。</p>
+      <p>正因如此，計算機為每項運動各保存一個閾值。單車欄位留空的話，它會沿用你的跑步數值，但會在錨值列明確標示，而不是默默假裝 — 在你真正於單車上測試之前，那些單車區間都會偏高 5–10 bpm。</p>
       <h3>採用的界線</h3>
       <dl class="formulas">
         <dt>跑步</dt><dd>Z1 低於 85% · Z2 85–89% · Z3 90–94% · Z4 95–99% · Z5 100% 及以上<i data-g="z5abc"></i></dd>
@@ -295,6 +297,18 @@
       </div>
     </div>
 
+
+    <h3><span lang="en">Validity and precision are not the same axis</span><span lang="zh">有效性與精確度不是同一回事</span></h3>
+    <div lang="en">
+      <p>This is the trap the comparison above can walk you into. Take an athlete with a <em>tested</em> HRmax and no LTHR. On %HRmax, a 2 bpm testing error moves their Zone 4 floor by about 3 bpm. On %LTHR, a 3 bpm testing error moves it by about 6. Judged on that number alone, %HRmax wins.</p>
+      <p>It does not win. <strong>Those are tight bounds around a boundary that is in the wrong place.</strong> %HRmax puts Zone 4 at a flat 80% of maximum whatever your physiology; %LTHR puts it just under the intensity you can actually hold. Precision is how much a boundary wobbles. Validity is whether it is the right boundary. A number can be sharp and wrong.</p>
+      <p>So the calculator reports the two separately, and its advice always offers a better anchor before a tighter one. It will never tell you to stay on %HRmax because the window is narrower.</p>
+    </div>
+    <div lang="zh">
+      <p>這是上面那張對照表可能把你引進的陷阱。假設一位運動員有<em>實測</em> HRmax 但沒有 LTHR。用 %HRmax，2 bpm 的測試誤差令 Zone 4 下限移動約 3 bpm；用 %LTHR，3 bpm 的測試誤差令它移動約 6 bpm。單看這個數字，%HRmax 勝出。</p>
+      <p>但它並沒有勝出。<strong>那是一個落錯位置的界線，外面套著一個很窄的範圍。</strong>%HRmax 不論你的生理狀況如何，一律把 Zone 4 放在最大心率的 80%；%LTHR 則把它放在你真正能維持的強度之下一點點。精確度是界線會抖動多少；有效性是它到底是不是正確那條界線。一個數字可以既銳利又錯誤。</p>
+      <p>所以計算機把兩者分開報告，而它的建議永遠先提出更好的錨值，才談更緊的誤差。它不會因為窗口較窄就叫你留在 %HRmax。</p>
+    </div>
     <h3><span lang="en">And heart rate itself — against pace and power</span><span lang="zh">心率本身 — 對比配速與功率</span></h3>
     <div class="two" style="margin-top:6px">
       <div>
@@ -469,7 +483,9 @@
       </div>
     </div>
 
+    <p lang="en">The calculator will do this arithmetic for you: enter your weekly hours and pick a model, and it returns the minutes belonging to each bucket together with the heart rates that define them.</p>
     <p lang="en">The third row is the one worth staring at. It is not a published model — it is the pattern coaches see over and over: easy days run too hard, hard days run too soft, and almost everything lands in the middle. It produces a training week that is simultaneously too tired to recover from and too soft to adapt to. The fix is not more effort; it is <strong>more difference between days</strong>.</p>
+    <p lang="zh">計算機可以替你算好這一步：輸入每週時數、選一個模型，它就會給出每一組應佔的分鐘數，連同定義那一組的心率範圍。</p>
     <p lang="zh">值得盯著看的是第三行。它不是一個已發表的模型 — 它是教練反覆見到的模式：輕鬆日跑得太用力、高強度日又跑得不夠狠，結果幾乎所有時間都落在中間。這樣的一週既累得無法恢復，又軟得產生不了適應。解法不是更用力，而是<strong>讓不同日子之間的差距更大</strong>。</p>
     <p class="note" lang="en">Seiler's observation that elite endurance athletes spend roughly 80% of their time at low intensity is well replicated. The precise split, and whether polarized beats pyramidal, is still argued over in the literature — the agreed part is that the bulk of volume belongs in the easy bucket.</p>
     <p class="note" lang="zh">Seiler 觀察到精英耐力運動員約 80% 時間處於低強度，這點已被反覆驗證。至於確切比例、以及極化是否優於金字塔，文獻上仍有爭論 — 有共識的部分是：訓練量的主體應該落在輕鬆那一組。</p>
