@@ -101,6 +101,7 @@ lthr_fallback: "from the run test",
       /* export */
       watch_intro_lthr: "Garmin Connect takes five custom zones as bpm floors. These are yours, from your LTHR.",
       watch_intro_other: "Garmin Connect takes five custom zones as bpm floors. These are yours.",
+      noprint: "Printing is blocked in this preview — open the page on its own link.",
       copied: "Copied.", copyfail: "Press ⌘/Ctrl-C to copy the selected text.",
       linkcopied: "Link copied — it carries your numbers.",
       /* validation */
@@ -200,6 +201,7 @@ lthr_fallback: "沿用跑步測試",
       hrs: "小時", mins: "分鐘",
       watch_intro_lthr: "Garmin Connect 的自訂區間要填五個 bpm 下限。以下是由你的 LTHR 算出來的。",
       watch_intro_other: "Garmin Connect 的自訂區間要填五個 bpm 下限。以下是你的數值。",
+      noprint: "此預覽框不允許列印 — 請用頁面自己的連結開啟。",
       copied: "已複製。", copyfail: "請按 ⌘/Ctrl-C 複製選取的文字。",
       linkcopied: "連結已複製 — 當中帶著你的數字。",
       notes: {
@@ -343,7 +345,8 @@ lthr_fallback: "沿用跑步測試",
       var inner = "Z" + (i + 1);
       if (w > 14) inner += "  " + bpm(lo) + "–" + bpm(hi);
       html += '<div class="seg-band" style="left:' + left.toFixed(2) + "%;width:" + w.toFixed(2) +
-        "%;background:var(--z" + (i + 1) + ')"><span>' + inner + "</span></div>";
+        "%;background:var(--z" + (i + 1) + ");color:var(--z" + (i + 1) + '-ink)"><span>' +
+        inner + "</span></div>";
     });
     if (a.estimated && res.method !== "lthr") {
       zs.forEach(function (z, i) {
@@ -413,7 +416,7 @@ lthr_fallback: "沿用跑步測試",
 
     if (c.count > 1) {
       var s = Math.round(c.spread);
-      $("spreadline").innerHTML = t.spread_a + '<strong style="color:var(--z5)">' + s + " bpm</strong>" +
+      $("spreadline").innerHTML = t.spread_a + '<strong style="color:var(--z5-on)">' + s + " bpm</strong>" +
         (s >= 8 ? t.spread_wide : t.spread_ok);
     } else $("spreadline").textContent = "";
   }
@@ -680,7 +683,12 @@ lthr_fallback: "沿用跑步測試",
   $("copy-link").addEventListener("click", function () {
     copyText(location.href, L().linkcopied);
   });
-  $("print-btn").addEventListener("click", function () { window.print(); });
+  $("print-btn").addEventListener("click", function () {
+    /* The artifact frame refuses window.print outright. Saying so beats a
+       button that silently does nothing. */
+    if (/claude\.ai$/.test(location.hostname)) { flash(L().noprint); return; }
+    try { window.print(); } catch (e) { flash(L().noprint); }
+  });
 
   /* Boot: URL wins over stored state, which wins over the shipped defaults. */
   if (!readUrl()) readStore();
