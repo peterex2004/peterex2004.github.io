@@ -1,5 +1,5 @@
 /* 離線用。只 cache app 本身——沒有任何網路請求要代理。 */
-const CACHE = 'mahjong-b19320ad';
+const CACHE = 'mahjong-be6ad4ce';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg',
   './icon-180.png', './icon-192.png', './icon-512.png'];
 

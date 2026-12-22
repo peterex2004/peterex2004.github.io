@@ -34,6 +34,13 @@
   --red:       #A5382B;
   --rule:      #D6DDD3;
   --shadow:    rgba(16, 30, 24, .16);
+  /* 分數走勢圖：每位玩家一種顏色（按入場次序，不按名次）。已用 dataviz validator 核對過淺色底 #FFF。 */
+  --series-1:  #257de0;
+  --series-2:  #f47230;
+  --series-3:  #00b894;
+  --series-4:  #f2a600;
+  --series-5:  #ee7fac;
+  --series-6:  #008a17;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -52,6 +59,13 @@
     --red:       #E2796C;
     --rule:      #24332D;
     --shadow:    rgba(0, 0, 0, .55);
+    /* 同一組顏色調深底用的那一級（validator 核對過 #141F1A） */
+    --series-1:  #338ced;
+    --series-2:  #e76624;
+    --series-3:  #00a888;
+    --series-4:  #d28e05;
+    --series-5:  #e24d8b;
+    --series-6:  #0aac23;
   }
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -95,6 +109,8 @@ header {
   border-bottom: 1px solid var(--rule);
 }
 .round-block { flex: 1; min-width: 0; }
+/* 待結算的槓：自己一行、可以換行——擠在檯例後面會被截走，偏偏這句最要緊 */
+.round-sub.pending { color: var(--accent); font-weight: 600; white-space: normal; }
 .round-label {
   font-family: "Songti TC", "Noto Serif TC", serif;
   font-size: 1.32rem;
@@ -415,6 +431,26 @@ main {
 #stats th:first-child, #stats td:first-child { text-align: left; }
 #stats td { text-align: right; padding: .34rem .22rem; border-bottom: 1px solid var(--rule); }
 #stats h3 { font-size: .72rem; color: var(--muted); margin: 1rem 0 .25rem; }
+.trend { position: relative; background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: .6rem .7rem .5rem; }
+.trend svg { display: block; width: 100%; height: auto; touch-action: pan-y; overflow: visible; }
+.trend .grid-line { stroke: var(--rule); stroke-width: 1; }
+.trend .zero-line { stroke: var(--muted); stroke-width: 1; opacity: .6; }
+.trend .axis { fill: var(--muted); font-size: 9px; font-variant-numeric: tabular-nums; }
+.trend .series { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.trend .dot { stroke: var(--surface); stroke-width: 2; }
+.trend .cross { stroke: var(--muted); stroke-width: 1; }
+.trend-legend { display: flex; flex-wrap: wrap; gap: .3rem .85rem; margin-top: .4rem; font-size: .72rem; }
+.trend-legend span { display: inline-flex; align-items: center; gap: .3rem; }
+.trend-legend b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.trend-key { width: .9rem; height: 2px; border-radius: 1px; flex-shrink: 0; }
+.trend-tip {
+  position: absolute; top: .4rem; pointer-events: none; min-width: 6.5rem;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 10px;
+  box-shadow: 0 2px 8px var(--shadow); padding: .35rem .5rem; font-size: .7rem; line-height: 1.5;
+}
+.trend-tip .t { color: var(--muted); }
+.trend-tip div { display: flex; align-items: center; gap: .35rem; }
+.trend-tip b { margin-left: auto; padding-left: .6rem; font-variant-numeric: tabular-nums; }
 
 /* 直向：讓子元素直接參與 body 的 flex，不要多一層 */
 .side { display: contents; }
@@ -573,6 +609,27 @@ input[type=text], input[type=number] {
 .report-row .who small { display: block; font-weight: 500; font-size: .68rem; color: var(--muted); }
 .report-row .amt { font-weight: 700; font-variant-numeric: tabular-nums; }
 .report-foot { padding: .6rem 1rem; border-top: 1px solid var(--rule); font-size: .72rem; color: var(--muted); line-height: 1.6; }
+.opt.danger { color: var(--red); }
+
+/* ── 歷史牌局、總戰績 ── */
+.history-list { display: flex; flex-direction: column; gap: .5rem; margin-top: .6rem; }
+.history-item {
+  display: block; width: 100%; text-align: left; font: inherit; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: .65rem .8rem; cursor: pointer;
+}
+.history-item:active { background: var(--surface-2); }
+.hi-top { display: flex; align-items: baseline; gap: .5rem; }
+.hi-top b { font-size: .9rem; }
+.hi-top small { color: var(--muted); font-size: .7rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hi-ranks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3rem; margin-top: .35rem; font-size: .76rem; }
+.hi-ranks > span { display: flex; flex-direction: column; min-width: 0; }
+.hi-ranks > span > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.hi-ranks .amt { font-weight: 700; font-variant-numeric: tabular-nums; }
+.career { width: 100%; border-collapse: collapse; margin-top: .6rem; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.career th, .career td { padding: .5rem .3rem; border-bottom: 1px solid var(--rule); text-align: right; }
+.career tr:first-child th { font-size: .7rem; color: var(--muted); font-weight: 500; }
+.career tr th:first-child { text-align: left; font-weight: 600; max-width: 7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.career td.amt { font-weight: 700; }
 
 /* ── 開局設定：座位位置同牌桌畫面一致 ── */
 .setup-table {
@@ -688,6 +745,7 @@ table.rates tr.anchor-row td { background: rgba(176,138,46,.14); }
   <div class="round-block">
     <div class="round-label"><span id="roundLabel">東圈東風</span><span class="streak-pill" id="streak" hidden></span></div>
     <div class="round-sub" id="ruleNote"></div>
+    <div class="round-sub pending" id="kongNote" hidden></div>
   </div>
   <div class="icons">
     <button class="icon-btn" id="undo" aria-label="還原上一鋪">↺</button>
@@ -2463,6 +2521,242 @@ function computeBadges(rows               )
 return { playerStats, dealMatrix, sessionStats, playerRunningTotals, playerDeltaInHand, computeBadges };
 })();
 
+const __m_history = (() => {
+const { DEFAULT_NAMES, restoreGame } = __m_game;
+const { playerStats } = __m_stats;
+const { variantById } = __m_variant;
+/**
+ * 歷史牌局、跨局總戰績、備份檔。
+ *
+ * 開新牌局之前，舊局（有打過）先放入歷史，而不是清走。歷史存**完整的 Game**（事件序列），
+ * 不存分數——與 session 同一個原則：分數隨時由事件重算，所以舊局一樣可以看成績報告。
+ *
+ * 跨局合併玩家只可以靠名字：每局的 PlayerId 都是 p0–p3（換人是 p + 時間），不同局之間沒有關係。
+ * 預設名稱（玩家一…）不合併——兩局的「玩家一」多數不是同一個人。
+ * 不同玩法的分數單位不同（金額、台、點），所以總戰績一定按玩法分開，不會加在一起。
+ *
+ * 與 game.ts 一樣：全部是純函式，不碰 localStorage／檔案，存讀由呼叫方負責。
+ */
+
+
+
+
+/** 最多保留幾局。一局一百鋪大約 10KB，50 局放在 localStorage 綽綽有餘。 */
+const HISTORY_LIMIT = 50;
+
+/** 舊局放入歷史（最新的在前）。沒有打過的局不放；同一局（同 id）再放入就取代舊的那份。 */
+function archiveGame(history                , game      , now        )                 {
+  if (game.hands.length === 0) return history;
+  return [{ endedAt: now, game }, ...history.filter((h) => h.game.id !== game.id)].slice(0, HISTORY_LIMIT);
+}
+
+function removeArchived(history                , gameId        )                 {
+  return history.filter((h) => h.game.id !== gameId);
+}
+
+/**
+ * 讀回來的歷史。壞掉的那一局略過，不影響其他局——與 restoreGame 一樣，打不開比少一局更差。
+ */
+function restoreHistory(saved         )                 {
+  if (!Array.isArray(saved)) return [];
+  const out                 = [];
+  for (const item of saved) {
+    try {
+      const entry = restoreEntry(item);
+      if (entry) out.push(entry);
+    } catch {
+      /* 一局壞得出奇（例如 getter 拋錯）也只略過這一局 */
+    }
+  }
+  return out.sort((a, b) => b.endedAt - a.endedAt).slice(0, HISTORY_LIMIT);
+}
+
+function restoreEntry(item         )                      {
+  if (typeof item !== 'object' || item === null) return null;
+  const { endedAt, game } = item                         ;
+  if (typeof endedAt !== 'number' || !Number.isFinite(endedAt)) return null;
+  const g = restoreGame(game);
+  return g && g.hands.length > 0 && gameLooksValid(g) ? { endedAt, game: g } : null;
+}
+
+const isObj = (x         )                               => typeof x === 'object' && x !== null;
+const isNum = (x         )              => typeof x === 'number' && Number.isFinite(x);
+
+/**
+ * restoreGame 只檢查外層；歷史與備份可能來自別處（或者壞咗），所以逐項再看一次形狀。
+ * 標準 = 畫面會讀到、以及 iOS（Models.swift 的 Game／Hand／RoundState）解碼必需的欄位——
+ * 少一個，網頁版畫面會拋錯、iOS 會整份解碼失敗。
+ */
+function gameLooksValid(g      )          {
+  const roundOk = (r         ) => isObj(r) && isNum(r.startDealerSeat) && isNum(r.dealerRotations) && isNum(r.consecutive);
+  return typeof g.id === 'string' && typeof g.presetName === 'string' && roundOk(g.round) &&
+    g.roster.every((p) => isObj(p) && typeof p.id === 'string' && typeof p.name === 'string') &&
+    g.seats.every((s) => typeof s === 'string') &&
+    g.hands.every((h) =>
+      isObj(h) && isNum(h.seq) && roundOk(h.round) &&
+      Array.isArray(h.seats) && h.seats.length === 4 && h.seats.every((s) => typeof s === 'string') &&
+      Array.isArray(h.deltas) && h.deltas.length === 4 && h.deltas.every(isNum) &&
+      Array.isArray(h.events) && h.events.every(isObj));
+}
+
+/** 兩份歷史合併：同一局取鋪數較多的那份（較完整），再按時間排、截到上限。 */
+function mergeHistory(a                , b                )                 {
+  const byId = new Map                      ();
+  for (const h of [...a, ...b]) {
+    const old = byId.get(h.game.id);
+    if (!old || h.game.hands.length > old.game.hands.length) byId.set(h.game.id, h);
+  }
+  return [...byId.values()].sort((x, y) => y.endedAt - x.endedAt).slice(0, HISTORY_LIMIT);
+}
+
+/* ── 列表與總戰績 ── */
+
+                           
+             
+                  
+                    
+                      
+                     
+                
+                                    
+                                             
+  
+
+function summarize(entry              )              {
+  const g = entry.game;
+  const rows = playerStats(g.hands, g.roster.map((p) => p.id));
+  const ranking = rows
+    .map((r, i) => ({ name: g.roster.find((p) => p.id === r.id)?.name ?? '？', total: r.total, i }))
+    .sort((a, b) => b.total - a.total || a.i - b.i)
+    .map(({ name, total }) => ({ name, total }));
+  return {
+    id: g.id,
+    endedAt: entry.endedAt,
+    variantId: g.variantId,
+    variantName: variantById(g.variantId).name,
+    presetName: g.presetName,
+    hands: g.hands.length,
+    ranking,
+  };
+}
+
+                         
+               
+                
+                
+                
+                        
+                 
+               
+                    
+                
+  
+
+/** 歷史裡出現過哪幾種玩法（次序跟 VARIANTS 無關，按最近玩過的排），各有幾局。 */
+function careerVariants(history                )                                                       {
+  const out                                                       = [];
+  for (const h of history) {
+    const row = out.find((r) => r.variantId === h.game.variantId);
+    if (row) row.games++;
+    else out.push({ variantId: h.game.variantId, name: variantById(h.game.variantId).name, games: 1 });
+  }
+  return out;
+}
+
+/**
+ * 某一種玩法的跨局總戰績，按名字合併（去頭尾空白），由總分高至低。
+ * 預設名稱不計；同一局內同名（例如換人頂替的人用了同一個名）當成同一人，局數只計一次。
+ */
+function careerTotals(history                , variantId        )              {
+  const rows = new Map                   ();
+  for (const { game: g } of history) {
+    if (g.variantId !== variantId) continue;
+    const stats = playerStats(g.hands, g.roster.map((p) => p.id));
+    const best = Math.max(...stats.map((s) => s.total));
+    const seen = new Set        ();
+    for (const s of stats) {
+      const name = (g.roster.find((p) => p.id === s.id)?.name ?? '').trim();
+      if (!name || DEFAULT_NAMES.includes(name) || s.hands === 0) continue;
+      const row = rows.get(name) ?? { name, games: 0, hands: 0, total: 0, firsts: 0, wins: 0, selfDraws: 0, deals: 0 };
+      if (!seen.has(name)) {
+        row.games++;
+        seen.add(name);
+      }
+      row.hands += s.hands;
+      row.total += s.total;
+      if (s.total === best) row.firsts++;
+      row.wins += s.wins;
+      row.selfDraws += s.selfDraws;
+      row.deals += s.deals;
+      rows.set(name, row);
+    }
+  }
+  return [...rows.values()].sort((a, b) => b.total - a.total || b.games - a.games);
+}
+
+/* ── 備份檔 ── */
+
+/** 備份檔的標記。網頁版與 iOS 版互通：兩邊都寫、都讀這一個格式。 */
+const BACKUP_APP = 'mahjong-score';
+const BACKUP_SCHEMA = 1;
+
+                                                                       
+
+function makeBackup(current             , history                , now        )         {
+  return JSON.stringify({ app: BACKUP_APP, backupSchema: BACKUP_SCHEMA, exportedAt: now, current, history }, null, 1);
+}
+
+/** 讀備份檔。不是備份、版本太新、內容壞掉就拋 RangeError（訊息直接顯示給使用者）。 */
+function parseBackup(raw        )         {
+  let data         ;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    throw new RangeError('這不是雀數的備份檔');
+  }
+  if (typeof data !== 'object' || data === null || (data                     ).app !== BACKUP_APP) {
+    throw new RangeError('這不是雀數的備份檔');
+  }
+  const d = data                                                                    ;
+  if (typeof d.backupSchema !== 'number' || d.backupSchema > BACKUP_SCHEMA) {
+    throw new RangeError('備份檔來自較新的版本，請先更新雀數');
+  }
+  let current              = null;
+  if (d.current != null) {
+    current = restoreGame(d.current);
+    if (!current || !gameLooksValid(current)) throw new RangeError('備份檔內容損壞，無法匯入');
+  }
+  const history = restoreHistory(d.history);
+  if (!current && history.length === 0) throw new RangeError('備份檔裡沒有任何牌局');
+  return { current, history };
+}
+
+/**
+ * 匯入備份：現在這局（有打過）先放入歷史，備份裡的歷史合併進來，備份的「進行中」那局變成現在這局。
+ * 備份沒有進行中那局就保留現在這局。不會默默丟失任何一局。
+ */
+function importBackup(current      , history                , backup        , now        )   
+                
+                          
+                               
+                
+  {
+  const next = backup.current ?? current;
+  const kept = next.id !== current.id ? archiveGame(history, current, now) : history;
+  const merged = mergeHistory(kept, backup.history).filter((h) => h.game.id !== next.id);
+  const before = new Set([current.id, ...history.map((h) => h.game.id)]);
+  return { current: next, history: merged, added: merged.filter((h) => !before.has(h.game.id)).length };
+}
+
+/** 歷史牌局列表的一行提示（= 設定頁按鈕的小字）。 */
+function historyNote(history                )         {
+  return history.length === 0 ? '開新牌局時，舊局會存放在這裡' : `${history.length} 局`;
+}
+
+
+return { HISTORY_LIMIT, archiveGame, removeArchived, restoreHistory, mergeHistory, summarize, careerVariants, careerTotals, BACKUP_APP, makeBackup, parseBackup, importBackup, historyNote };
+})();
+
 const __m_storage = (() => {
 
 /**
@@ -2541,6 +2835,7 @@ const { CUSTOM, firstPreset, newGame, restoreGame, playHand, undo, canUndo } = _
 const { rollDice } = __m_dice;
 const { playerStats, dealMatrix, sessionStats, playerRunningTotals, playerDeltaInHand, computeBadges } = __m_stats;
 const { serialize, deserialize, toCSV } = __m_storage;
+const { archiveGame, removeArchived, restoreHistory, summarize, careerVariants, careerTotals, makeBackup, parseBackup, importBackup, historyNote } = __m_history;
 const { VARIANTS, variantById } = __m_variant;
 
 /* ═══ 介面 ═══ */
@@ -2558,9 +2853,11 @@ const { VARIANTS, variantById } = __m_variant;
 
 const $ = (id) => document.getElementById(id);
 const STORAGE_KEY = 'mahjong.session.v1';
+const HISTORY_KEY = 'mahjong.history.v1';
 const ANIMALS = ['🦊', '🐶', '🐨', '🐼', '🐱', '🐰', '🐻', '🐯', '🐸', '🐵', '🦁', '🐷', '🐮', '🐹'];
 
 let session;
+let history = [];   // 歷史牌局（src/history.ts 的 ArchivedGame[]），最新的在前
 let lastRoll = null;
 let logView = 'event'; // 'event' | 'score' | 'full'
 let logAsc = false;    // false = 降序（新的在前），true = 順序
@@ -2581,6 +2878,33 @@ function load() {
   } catch {
     return null; // 讀不到 localStorage（隱私模式）
   }
+}
+
+function loadHistory() {
+  try {
+    return restoreHistory(deserialize(localStorage.getItem(HISTORY_KEY)));
+  } catch {
+    return [];
+  }
+}
+
+function saveHistory() {
+  try {
+    localStorage.setItem(HISTORY_KEY, serialize(history));
+  } catch {
+    /* 同 save()：存不到也不可以令 app 壞掉 */
+  }
+}
+
+/** 開新牌局一律經這裡：舊局（有打過）先放入歷史，不會被清走。 */
+function startGame(game, message) {
+  history = archiveGame(history, session, Date.now());
+  saveHistory();
+  session = game;
+  lastRoll = null;
+  closeSheet();
+  render();
+  toast(message);
 }
 
 const variant = () => variantById(session.variantId);
@@ -2651,11 +2975,11 @@ function render() {
   $('streak').textContent = streak ?? '';
   $('streak').hidden = !streak;
   const noteParts = [session.presetName, variant().headerSummary(session.config)];
-  if (session.pendingKongs.length > 0) {
-    noteParts.push(`待結算：${session.pendingKongs.map((k) => `${nameOf(session.seats[k.by])} ${k.kongType}槓`).join('、')}`);
-  }
   if (session.round.riichiSticks) noteParts.push(`供託 ${session.round.riichiSticks}`);
   $('ruleNote').textContent = noteParts.join('　·　');
+  const kongs = session.pendingKongs.map((k) => `${nameOf(session.seats[k.by])} ${k.kongType}槓`);
+  $('kongNote').textContent = kongs.length ? `待結算：${kongs.join('、')}` : '';
+  $('kongNote').hidden = kongs.length === 0;
   $('undo').disabled = !canUndo(session);
 
   renderDice();
@@ -2835,10 +3159,12 @@ function renderLog() {
 
 /* ── 成績報告：畫面、文字、圖片三種呈現，資料只有 reportData() 一份 ── */
 
-function reportData() {
-  const ids = session.roster.map((p) => p.id);
-  const stats = playerStats(session.hands, ids);
-  const overall = sessionStats(session.hands);
+/** 成績報告的資料。g 可以是歷史裡的舊局（endedAt = 放入歷史的時間）。 */
+function reportData(g = session, endedAt = null) {
+  const nameOf = (pid) => g.roster.find((p) => p.id === pid)?.name ?? '？';
+  const ids = g.roster.map((p) => p.id);
+  const stats = playerStats(g.hands, ids);
+  const overall = sessionStats(g.hands);
   const { badges, crowns } = computeBadges(stats);
   const sorted = [...stats].sort((a, b) => b.total - a.total);
   const medals = ['🥇', '🥈', '🥉', '4'];
@@ -2851,8 +3177,8 @@ function reportData() {
   const bits = [`流局 ${overall.draws}`, `自摸 ${overall.selfDraws}`, `最長連莊 ${overall.longestStreak}`];
   if (crowns.wins) bits.push(`食糊王 ${nameOf(crowns.wins)}`);
   return {
-    title: isGameOver(session.round) ? '雀數 · 全場成績' : '雀數 · 目前成績',
-    sub: `${session.presetName}　·　${overall.hands} 局　·　${new Date().toLocaleDateString('zh-TW')}`,
+    title: isGameOver(g.round) ? '雀數 · 全場成績' : endedAt ? '雀數 · 牌局成績' : '雀數 · 目前成績',
+    sub: `${g.presetName}　·　${overall.hands} 局　·　${new Date(endedAt ?? Date.now()).toLocaleDateString('zh-TW')}`,
     rows,
     foot: bits.join('　·　'),
   };
@@ -2911,9 +3237,10 @@ function reportImage(d) {
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
 }
 
-function openReport() {
-  const d = reportData();
-  openSheet(d.title, '分享前可以先看看。', (sheet) => {
+/** entry = 歷史裡的一局（由「歷史牌局」打開）；沒有就是現在這局。 */
+function openReport(entry = null) {
+  const d = entry ? reportData(entry.game, entry.endedAt) : reportData();
+  openSheet(d.title, entry ? variantById(entry.game.variantId).name : '分享前可以先看看。', (sheet) => {
     const card = document.createElement('div');
     card.className = 'report-card';
     const head = document.createElement('div');
@@ -2951,7 +3278,7 @@ function openReport() {
     sheet.append(card);
 
     const text = reportText(d);
-    const fileName = `雀數成績-${new Date().toISOString().slice(0, 10)}.png`;
+    const fileName = `雀數成績-${new Date(entry?.endedAt ?? Date.now()).toISOString().slice(0, 10)}.png`;
     const grid = document.createElement('div');
     grid.className = 'grid two';
     grid.style.marginTop = '.75rem';
@@ -2992,7 +3319,159 @@ function openReport() {
 
     grid.append(save, wa, other, copy);
     sheet.append(grid);
+
+    if (entry) {
+      const row = document.createElement('div');
+      row.className = 'row';
+      const back = optionButton('‹ 返回列表', null);
+      back.onclick = () => openHistory();
+      // 刪除不能復原：按兩次才算（第一次只換成提示），免得誤觸
+      const del = optionButton('刪除這局', null);
+      del.classList.add('danger');
+      del.onclick = () => {
+        if (!del.dataset.armed) {
+          del.dataset.armed = '1';
+          del.textContent = '再按一次確定刪除';
+          return;
+        }
+        history = removeArchived(history, entry.game.id);
+        saveHistory();
+        openHistory();
+        toast('已刪除這局');
+      };
+      row.append(back, del);
+      sheet.append(row);
+    }
   });
+}
+
+/* ── 歷史牌局、總戰績、備份 ── */
+
+function openHistory() {
+  const sub = history.length ? '點一下查看成績。最多保留 50 局。' : historyNote(history);
+  openSheet('歷史牌局', sub, (sheet) => {
+    if (careerVariants(history).some((v) => careerTotals(history, v.variantId).length > 0)) {
+      const career = optionButton('🏆 總戰績', '把每局按名字加起來');
+      career.style.width = '100%';
+      career.onclick = () => openCareer();
+      sheet.append(career);
+    }
+    const list = document.createElement('div');
+    list.className = 'history-list';
+    for (const entry of history) {
+      const s = summarize(entry);
+      const b = document.createElement('button');
+      b.className = 'history-item';
+      const top = document.createElement('div');
+      top.className = 'hi-top';
+      const when = document.createElement('b');
+      when.textContent = new Date(s.endedAt).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric', weekday: 'short' });
+      const meta = document.createElement('small');
+      meta.textContent = `${s.variantName} · ${s.presetName} · ${s.hands} 局`;
+      top.append(when, meta);
+      const ranks = document.createElement('div');
+      ranks.className = 'hi-ranks';
+      for (const r of s.ranking.slice(0, 4)) {
+        const span = document.createElement('span');
+        const nm = document.createElement('span');
+        nm.textContent = r.name;
+        const amt = document.createElement('span');
+        amt.className = `amt ${cls(r.total)}`;
+        amt.textContent = fmt(r.total);
+        span.append(nm, amt);
+        ranks.append(span);
+      }
+      b.append(top, ranks);
+      b.setAttribute('aria-label', `${when.textContent}，${meta.textContent}：${s.ranking.map((r) => `${r.name} ${fmt(r.total)}`).join('、')}`);
+      b.onclick = () => openReport(entry);
+      list.append(b);
+    }
+    sheet.append(list);
+  });
+}
+
+function openCareer(variantId = careerVariants(history).find((v) => careerTotals(history, v.variantId).length > 0)?.variantId) {
+  const variants = careerVariants(history).filter((v) => careerTotals(history, v.variantId).length > 0);
+  openSheet('總戰績', '歷史牌局按名字加起來（不同玩法分開計）。預設名稱「玩家一」等不計。', (sheet) => {
+    if (variants.length > 1) {
+      sheet.append(segControl(variants.map((v) => [v.variantId, v.name]), variantId, (id) => openCareer(id)));
+    }
+    const rows = careerTotals(history, variantId);
+    const table = document.createElement('table');
+    table.className = 'career';
+    const head = document.createElement('tr');
+    for (const t of ['', '局數', '第一', '食糊', '總分']) {
+      const th = document.createElement('th');
+      th.textContent = t;
+      head.append(th);
+    }
+    table.append(head);
+    for (const r of rows) {
+      const tr = document.createElement('tr');
+      const cells = [r.name, String(r.games), String(r.firsts), String(r.wins), fmt(r.total)];
+      cells.forEach((text, i) => {
+        const td = document.createElement(i === 0 ? 'th' : 'td');
+        td.textContent = text;
+        if (i === 4) td.className = `amt ${cls(r.total)}`;
+        tr.append(td);
+      });
+      table.append(tr);
+    }
+    sheet.append(table);
+    const back = optionButton('‹ 返回歷史牌局', null);
+    back.style.marginTop = '.75rem';
+    back.onclick = () => openHistory();
+    sheet.append(back);
+  });
+}
+
+function openBackup() {
+  openSheet('備份與還原', '把現在這局和歷史牌局存成一個檔案。換手機、或在網頁版與 iPhone app 之間搬資料都用得到。', (sheet) => {
+    const grid = document.createElement('div');
+    grid.className = 'grid two';
+    const exp = optionButton('📤 匯出備份檔', `現在這局＋歷史 ${history.length} 局`, true);
+    exp.onclick = () => {
+      const blob = new Blob([makeBackup(session, history, Date.now())], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `雀數備份-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      toast('已匯出備份檔');
+    };
+    const imp = optionButton('📥 匯入備份檔', '現在這局會先存入歷史');
+    const file = document.createElement('input');
+    file.type = 'file';
+    file.accept = '.json,application/json';
+    file.hidden = true;
+    file.onchange = async () => {
+      const f = file.files?.[0];
+      file.value = ''; // 同一個檔再揀一次都要觸發 change（例如上次匯入失敗）
+      if (!f) return;
+      try {
+        importBackupText(await f.text());
+      } catch (err) {
+        toast(err instanceof RangeError ? err.message : '無法讀取這個檔案');
+      }
+    };
+    imp.onclick = () => file.click();
+    grid.append(exp, imp);
+    sheet.append(grid, file);
+  });
+}
+
+/** 匯入備份（parseBackup 拋出的 RangeError 由呼叫方顯示）。 */
+function importBackupText(text) {
+  const r = importBackup(session, history, parseBackup(text), Date.now());
+  history = r.history;
+  saveHistory();
+  session = r.current;
+  lastRoll = null;
+  closeSheet();
+  render();
+  toast(r.added > 0 ? `已匯入備份：歷史多了 ${r.added} 局` : '已匯入備份');
 }
 
 function renderStats() {
@@ -3014,7 +3493,7 @@ function renderStats() {
   top.className = 'stat-top';
   const share = document.createElement('button');
   share.textContent = '📤 成績報告與分享';
-  share.onclick = openReport;
+  share.onclick = () => openReport();
   top.append(share);
   box.append(top);
 
@@ -3074,6 +3553,12 @@ function renderStats() {
   });
   box.append(cards);
 
+  if (overall.hands >= 2) {
+    const h = document.createElement('h3');
+    h.textContent = '分數走勢';
+    box.append(h, trendChart(ids));
+  }
+
   // 對戰矩陣（誰出銃給誰）——與卡片屬於不同層次的資料，一併保留。
   const m = dealMatrix(session.hands, ids);
   if (m.flat().some((n) => n > 0)) {
@@ -3099,6 +3584,130 @@ function renderStats() {
     mt.append(mb);
     box.append(h, mt);
   }
+}
+
+/**
+ * 分數走勢：每位玩家的累計分數，一鋪一點。顏色跟人（roster 次序），不跟名次——
+ * 名次一變顏色就換，會令人以為是另一個人。點／拖圖表看某一鋪的累計。
+ */
+function trendChart(ids) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const W = 320, H = 150, L = 34, R = 6, T = 6, B = 16;
+  const pts = [ids.map(() => 0), ...playerRunningTotals(session.hands, ids)];
+  const n = pts.length - 1;
+  const all = pts.flat();
+  const lo = Math.min(0, ...all), hi = Math.max(0, ...all);
+  // 範圍貼住數據（上下留少少位）；格線取 1／2／5 × 10ⁿ，大約四格
+  const span = hi - lo || 1;
+  const y0 = lo - span * 0.06, y1 = hi + span * 0.06;
+  const raw = span / 4;
+  const e = Math.floor(Math.log10(raw));
+  const k = [1, 2, 5, 10].find((m) => m * 10 ** e >= raw * 0.75);
+  const step = k * 10 ** e;
+  // 第 i 條格線 = i·k·10ᵉ。用整數除 10 的次方計，唔好逐格加：0.2 加三次會變 0.6000000000000001
+  const tick = (i) => (e >= 0 ? i * k * 10 ** e : (i * k) / 10 ** -e);
+  const x = (i) => L + (i / n) * (W - L - R);
+  const y = (v) => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
+  const color = (i) => `var(--series-${(i % 6) + 1})`;
+  const el = (tag, attrs) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    return e;
+  };
+
+  const wrap = document.createElement('div');
+  wrap.className = 'trend';
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img' });
+  const finals = pts[n];
+  svg.setAttribute('aria-label', `分數走勢，${n} 鋪：${ids.map((id, i) => `${nameOf(id)} ${fmt(finals[i])}`).join('、')}`);
+
+  for (let i = Math.ceil(y0 / step); tick(i) <= y1; i++) {
+    const v = tick(i);
+    svg.append(el('line', { class: i === 0 ? 'zero-line' : 'grid-line', x1: L, x2: W - R, y1: y(v), y2: y(v) }));
+    const t = el('text', { class: 'axis', x: L - 5, y: y(v) + 3, 'text-anchor': 'end' });
+    t.textContent = fmt(v);
+    svg.append(t);
+  }
+  for (const i of [...new Set([0, Math.round(n / 2), n])]) {
+    const t = el('text', { class: 'axis', x: x(i), y: H - 3, 'text-anchor': i === 0 ? 'start' : i === n ? 'end' : 'middle' });
+    t.textContent = i === 0 ? '開局' : `第 ${i} 鋪`;
+    svg.append(t);
+  }
+  ids.forEach((_, s) => {
+    svg.append(el('polyline', { class: 'series', stroke: color(s), points: pts.map((p, i) => `${x(i)},${y(p[s])}`).join(' ') }));
+  });
+  ids.forEach((_, s) => svg.append(el('circle', { class: 'dot', r: 3.5, cx: x(n), cy: y(finals[s]), fill: color(s) })));
+
+  // 點／拖：十字線 + 這一鋪各人的累計
+  const cross = el('line', { class: 'cross', y1: T, y2: H - B, visibility: 'hidden' });
+  const marks = ids.map((_, s) => el('circle', { class: 'dot', r: 3.5, fill: color(s), visibility: 'hidden' }));
+  svg.append(cross, ...marks);
+  const tip = document.createElement('div');
+  tip.className = 'trend-tip';
+  tip.hidden = true;
+  tip.setAttribute('aria-hidden', 'true');
+  const show = (ev) => {
+    const box = svg.getBoundingClientRect();
+    const px = ((ev.clientX - box.left) / box.width) * W;
+    const i = Math.max(0, Math.min(n, Math.round(((px - L) / (W - L - R)) * n)));
+    cross.setAttribute('x1', x(i));
+    cross.setAttribute('x2', x(i));
+    cross.setAttribute('visibility', 'visible');
+    marks.forEach((m, s) => {
+      m.setAttribute('cx', x(i));
+      m.setAttribute('cy', y(pts[i][s]));
+      m.setAttribute('visibility', 'visible');
+    });
+    tip.replaceChildren();
+    const head = document.createElement('div');
+    head.className = 't';
+    head.textContent = i === 0 ? '開局' : `第 ${i} 鋪後`;
+    tip.append(head);
+    ids.map((id, s) => [id, s]).sort((a, b) => pts[i][b[1]] - pts[i][a[1]]).forEach(([id, s]) => {
+      const row = document.createElement('div');
+      const key = document.createElement('span');
+      key.className = 'trend-key';
+      key.style.background = color(s);
+      const nm = document.createElement('span');
+      nm.textContent = nameOf(id);
+      const v = document.createElement('b');
+      v.textContent = fmt(pts[i][s]);
+      row.append(key, nm, v);
+      tip.append(row);
+    });
+    tip.hidden = false;
+    // 放在十字線另一邊，不遮住正在看的位置
+    const left = (x(i) / W) * wrap.clientWidth;
+    tip.style.left = left > wrap.clientWidth / 2 ? `${Math.max(8, left - tip.offsetWidth - 12)}px` : `${left + 12}px`;
+  };
+  const hide = () => {
+    tip.hidden = true;
+    cross.setAttribute('visibility', 'hidden');
+    marks.forEach((m) => m.setAttribute('visibility', 'hidden'));
+  };
+  svg.addEventListener('pointerdown', show);
+  svg.addEventListener('pointermove', (ev) => { if (ev.pointerType === 'mouse' || ev.buttons) show(ev); });
+  // 手指一離開就會觸發 pointerleave，所以只有滑鼠離開才收起；手機點圖例收起
+  svg.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') hide(); });
+
+  const legend = document.createElement('div');
+  legend.className = 'trend-legend';
+  legend.setAttribute('aria-hidden', 'true');
+  legend.onclick = hide;
+  ids.forEach((id, s) => {
+    const item = document.createElement('span');
+    const key = document.createElement('span');
+    key.className = 'trend-key';
+    key.style.background = color(s);
+    const nm = document.createElement('span');
+    nm.textContent = nameOf(id);
+    const v = document.createElement('b');
+    v.textContent = fmt(finals[s]);
+    item.append(key, nm, v);
+    legend.append(item);
+  });
+  wrap.append(svg, tip, legend);
+  return wrap;
 }
 
 function setTab(next) {
@@ -3649,6 +4258,14 @@ function openSettings() {
     report.onclick = () => openReport();
     buttons.push(report);
 
+    const past = optionButton('歷史牌局', historyNote(history));
+    past.onclick = () => openHistory();
+    buttons.push(past);
+
+    const backup = optionButton('備份與還原', '匯出／匯入檔案');
+    backup.onclick = () => openBackup();
+    buttons.push(backup);
+
     const fresh = optionButton('新牌局', '揀玩法、輸入名字');
     fresh.onclick = () => openSetup();
     buttons.push(fresh);
@@ -3890,22 +4507,17 @@ function openRuleEditor() {
       const started = session.hands.length > 0;
       const ok = optionButton(
         started ? '用這個開新牌局' : '就用這個',
-        started ? '現在的分數將會清零' : null,
+        started ? '現在這局會存入歷史牌局' : null,
         true,
       );
       if (problem) { ok.disabled = true; ok.style.opacity = '.45'; }
       ok.onclick = () => {
         if (problem) return;
-        const keep = session.roster;
-        const seats = session.seats;
-        session = newGame(presetName, session.diceCount, { ...draft }, variantId);
-        session.presetName = presetName;
-        session.roster = keep;
-        session.seats = seats;
-        lastRoll = null;
-        closeSheet();
-        render();
-        toast(`已開新牌局：${presetName}`);
+        const game = newGame(presetName, session.diceCount, { ...draft }, variantId);
+        game.presetName = presetName;
+        game.roster = session.roster;
+        game.seats = session.seats;
+        startGame(game, `已開新牌局：${presetName}`);
       };
       row.append(ok);
       sheet.append(row);
@@ -4027,8 +4639,10 @@ function openSetup() {
 
   function build() {
     const v = variantById(variantId);
-    const hasRecords = session.hands.length > 0 || session.pendingKongs.length > 0;
-    openSheet('開局設定', hasRecords ? '現在的分數與紀錄將全部清除。' : '先揀玩法，再請每位玩家按自己坐的位置輸入名字。', (sheet) => {
+    const sub = session.hands.length > 0
+      ? '現在這局會存入「設定 › 歷史牌局」，隨時可以翻看。'
+      : session.pendingKongs.length > 0 ? '待結算的槓將會清除。' : '先揀玩法，再請每位玩家按自己坐的位置輸入名字。';
+    openSheet('開局設定', sub, (sheet) => {
       // ① 玩法
       const variantField = document.createElement('div');
       variantField.className = 'field';
@@ -4100,11 +4714,7 @@ function openSetup() {
         const sameRules = variantId === session.variantId && presetName === session.presetName;
         const game = newGame(presetName, session.diceCount, sameRules ? { ...session.config } : null, variantId);
         game.roster = game.roster.map((p, i) => ({ ...p, name: names[i] || p.name }));
-        session = game;
-        lastRoll = null;
-        closeSheet();
-        render();
-        toast('已開新牌局');
+        startGame(game, '已開新牌局');
       };
       row.append(ok);
       sheet.append(row);
@@ -4206,8 +4816,8 @@ for (let seat = 0; seat < 4; seat++) {
 
 $('drawBtn').onclick = pickDraw;
 $('kongBtn').onclick = pickKong;
-$('newBtn').onclick = openSetup;
-$('reportBtn').onclick = openReport;
+$('newBtn').onclick = () => openSetup();
+$('reportBtn').onclick = () => openReport();
 $('diceBtn').onclick = throwDice;
 $('settings').onclick = openSettings;
 
@@ -4301,6 +4911,7 @@ if ('wakeLock' in navigator) {
 /* ── 啟動 ── */
 const saved = load();
 const hadSaved = saved !== null;
+history = loadHistory();
 session = saved ?? newGame(firstPreset());
 setTab('log');
 render();
